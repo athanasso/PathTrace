@@ -30,7 +30,8 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# environment variables
+.env
 .env*.local
 
 # typescript
@@ -41,3 +42,15 @@ example
 # generated native folders
 /ios
 /android
+
+# local modules
+modules/*/android/build/
+modules/*/android/.cxx/
+modules/*/android/.gradle/
+
+# IDE
+.vscode/
+.idea/
+
+# Claude / AI
+.claude/

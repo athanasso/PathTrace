@@ -1,56 +1,150 @@
-# Welcome to your Expo app 👋
+# PathTrace
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A privacy-first personal location timeline app for Android, built with React Native and Expo. Track your daily movements, view your history on an interactive map, and import your Google Maps Timeline — all stored locally on your device.
 
-## Get started
+<br/>
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Smart Native Tracking** — A custom Android Native Module tracks your location in the background with zero battery drain when `STILL`. Automatically wakes a Foreground GPS Service upon movement and writes directly to a native SQLite database. Automatically retroactively detects visits (places you stayed at for 5+ minutes) with reverse geocoding.
 
-2. Start the app
+- **Interactive Map** — Full-screen map powered by [MapLibre GL JS](https://maplibre.org/) showing your daily path as color-coded polylines (by transport mode) and visit markers with popup details. Visit points use native WebGL Symbol and Circle layers for flawless, lag-free panning and zooming.
 
-   ```bash
-   npx expo start
-   ```
+- **Timeline View** — Chronological vertical timeline of your day showing visits (place name, address, time range, duration) and route segments (transport mode, distance, duration).
 
-In the output, you'll find options to open the app in a
+- **Globe View** — A stunning 3D-like global heatmap mapping out every single place you've ever visited globally. Zoom in to resolve the heatmap into individual tappable points with popup info (date, time, address).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Google Takeout Import** — Import your existing Google Maps Timeline data from a Google Takeout export. Supports both `Records.json` and KML formats, including semantic location history (both old and new "on-device" formats). Screen stays awake automatically during large JSON parsing.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **Date Navigation** — Clean, 5-day sliding window horizontal date strip that snaps your selected date to the far right, eliminating screen clutter and annoying auto-scroll jitter. 
 
-## Get a fresh project
+- **100% Local & Private** — All data is stored in a local SQLite database on your device. Nothing is sent to any server.
 
-When you're ready, run:
+<br/>
+
+## Screenshots
+
+_Coming soon_
+
+<br/>
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| [Expo SDK 57](https://docs.expo.dev/) | App framework |
+| [expo-router](https://docs.expo.dev/router/introduction/) | File-based navigation with NativeTabs |
+| [PathTraceTracker (Custom Native Module)](#) | Hooks into Android `ActivityRecognition` & `ForegroundService` |
+| [expo-sqlite](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/) | Local SQLite database |
+| [expo-keep-awake](https://docs.expo.dev/versions/latest/sdk/keep-awake/) | Prevents screen sleep during heavy imports |
+| [react-native-webview](https://github.com/nickvdyck/react-native-webview) | Hosts MapLibre GL JS map |
+| [MapLibre GL JS](https://maplibre.org/) | Map rendering (free CARTO basemaps) |
+| [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/) | Animations |
+| [expo-document-picker](https://docs.expo.dev/versions/v57.0.0/sdk/document-picker/) | File selection for imports |
+
+<br/>
+
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (LTS recommended)
+- Android device or emulator
+
+### Install
 
 ```bash
-npm run reset-project
+git clone https://github.com/your-username/PathTrace.git
+cd PathTrace
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Configure (optional)
 
-### Other setup steps
+For premium MapTiler map styles, create a `.env` file:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```env
+EXPO_PUBLIC_MAPTILER_API_KEY=your_maptiler_api_key
+```
 
-## Learn more
+> Without a key, the app uses free [CARTO basemaps](https://carto.com/basemaps/) (dark-matter / voyager) which work great and require no API key.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Run
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start --android
+```
 
-## Join the community
+<br/>
 
-Join our community of developers creating universal apps.
+## Project Structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+src/
+├── app/
+│   ├── _layout.tsx          # Root layout with providers
+│   ├── index.tsx            # Timeline tab
+│   ├── map.tsx              # Map tab
+│   └── settings.tsx         # Settings tab
+├── components/
+│   ├── map/
+│   │   └── PathTraceMap.tsx  # MapLibre WebView map
+│   ├── DateStrip.tsx         # Horizontal date picker
+│   ├── TimelineCard.tsx      # Visit & route cards
+│   ├── TrackingFAB.tsx       # Tracking toggle button
+│   ├── StatsCard.tsx         # Statistics display
+│   └── ImportModal.tsx       # Google Takeout import
+├── contexts/
+│   ├── database-context.tsx  # SQLite provider
+│   ├── date-context.tsx      # Shared date state
+│   └── location-context.tsx  # Tracking state
+├── hooks/
+│   └── use-day-data.ts       # Day data fetcher
+├── modules/
+│   └── pathtrace-tracker/    # Custom Native Tracking Module (Kotlin/Expo)
+├── services/
+│   ├── database.ts           # SQLite schema & queries
+│   ├── location-tracking.ts  # Background location task
+│   └── google-import.ts      # Takeout JSON/KML parser
+└── constants/
+    └── theme.ts              # Colors, spacing, transport colors
+```
+
+<br/>
+
+## How It Works
+
+### Smart Native Location Tracking
+
+Background tracking relies on a custom Native Expo Module (`pathtrace-tracker`) using Android's `ActivityRecognition` API. When the phone detects you are `STILL`, it powers off the GPS tracker entirely to save battery. The exact moment you start moving (`WALKING`, `RUNNING`, `ON_BICYCLE`, `IN_VEHICLE`), the module launches a `ForegroundService` and natively writes raw GPS points directly into the SQLite database. When you open the app, it processes these points retroactively to generate Visits (time gaps > 5 mins) and Route Segments automatically.
+
+### Map Rendering
+
+The map uses MapLibre GL JS loaded inside a `react-native-webview`. Communication between React Native and the map happens via `postMessage` / `injectJavaScript`. This avoids the need for `react-native-maps` and a Google Maps API key while providing smooth, interactive maps with polylines and markers.
+
+### Google Takeout Import
+
+Supports two formats from Google Takeout:
+- **Records.json** — Raw location history with `latitudeE7` / `longitudeE7` coordinates
+- **Semantic Location History** — Per-month JSON files with `placeVisit` and `activitySegment` objects
+- **KML** — Standard KML with `<Placemark>` and `<coordinates>` elements
+
+👉 **[Read the step-by-step guide on how to export your timeline data here.](IMPORT_GUIDE.md)**
+
+<br/>
+
+## Database Schema
+
+| Table | Key Columns |
+|---|---|
+| `location_points` | `latitude`, `longitude`, `timestamp`, `source`, `activity_type` |
+| `visits` | `latitude`, `longitude`, `arrival_time`, `departure_time`, `place_name`, `address` |
+| `route_segments` | `start_time`, `end_time`, `transport_mode`, `distance_meters` |
+
+All tables have a `source` column (`'live'` or `'import'`) so you can delete imported data without losing live-tracked data.
+
+<br/>
+
+## License
+
+[MIT](LICENSE)

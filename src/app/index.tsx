@@ -1,62 +1,154 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useCallback, useMemo } from 'react';
+import {
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  View,
+  useColorScheme,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
+import { DateStrip } from '@/components/DateStrip';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { VisitCard, RouteCard } from '@/components/TimelineCard';
+import { TrackingFAB } from '@/components/TrackingFAB';
+import { BottomTabInset, Colors, Spacing } from '@/constants/theme';
+import { useDateContext } from '@/contexts/date-context';
+import { useDayData } from '@/hooks/use-day-data';
+import type { Visit, RouteSegment } from '@/services/database';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+type TimelineItem =
+  | { type: 'visit'; data: Visit; sortTime: number }
+  | { type: 'route'; data: RouteSegment; sortTime: number };
+
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+function formatDateHeader(date: Date): string {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  if (date.getTime() === today.getTime()) return 'Today';
+  if (date.getTime() === yesterday.getTime()) return 'Yesterday';
+
+  return `${DAY_NAMES[date.getDay()]}, ${MONTH_NAMES[date.getMonth()]} ${date.getDate()}`;
 }
 
-export default function HomeScreen() {
+export default function TimelineScreen() {
+  const scheme = useColorScheme();
+  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const insets = useSafeAreaInsets();
+  const { selectedDate } = useDateContext();
+  const { visits, routes, loading, refresh } = useDayData(selectedDate);
+
+  // Merge visits and routes into a chronological timeline
+  const timelineItems = useMemo((): TimelineItem[] => {
+    const items: TimelineItem[] = [];
+    for (const v of visits) {
+      items.push({ type: 'visit', data: v, sortTime: v.arrival_time });
+    }
+    for (const r of routes) {
+      items.push({ type: 'route', data: r, sortTime: r.start_time });
+    }
+    items.sort((a, b) => a.sortTime - b.sortTime);
+    return items;
+  }, [visits, routes]);
+
+  const renderItem = useCallback(
+    ({ item, index }: { item: TimelineItem; index: number }) => {
+      if (item.type === 'visit') {
+        return (
+          <View style={styles.timelineItemWrapper}>
+            {/* Timeline connector */}
+            <View style={styles.connectorColumn}>
+              {index > 0 && (
+                <View style={[styles.connectorLine, { backgroundColor: colors.timelineLine }]} />
+              )}
+              <View style={[styles.connectorDot, { backgroundColor: colors.timelineDot }]} />
+              {index < timelineItems.length - 1 && (
+                <View style={[styles.connectorLineBottom, { backgroundColor: colors.timelineLine }]} />
+              )}
+            </View>
+            <View style={styles.cardWrapper}>
+              <VisitCard visit={item.data} index={index} />
+            </View>
+          </View>
+        );
+      }
+      return (
+        <View style={styles.timelineItemWrapper}>
+          <View style={styles.connectorColumn}>
+            <View style={[styles.connectorLine, { backgroundColor: colors.timelineLine }]} />
+            <View
+              style={[
+                styles.connectorDotSmall,
+                { backgroundColor: colors.timelineRoute },
+              ]}
+            />
+            {index < timelineItems.length - 1 && (
+              <View style={[styles.connectorLineBottom, { backgroundColor: colors.timelineLine }]} />
+            )}
+          </View>
+          <View style={styles.cardWrapper}>
+            <RouteCard route={item.data} index={index} />
+          </View>
+        </View>
+      );
+    },
+    [timelineItems, colors]
+  );
+
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
+      <View style={[styles.header, { paddingTop: insets.top }]}>
+        <ThemedText type="title" style={styles.screenTitle}>
+          Timeline
         </ThemedText>
+        <ThemedText style={[styles.dateHeader, { color: colors.textSecondary }]}>
+          {formatDateHeader(selectedDate)}
+        </ThemedText>
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <DateStrip />
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
+      {timelineItems.length === 0 && !loading ? (
+        <View style={styles.emptyContainer}>
+          <ThemedText style={styles.emptyIcon}>🗺️</ThemedText>
+          <ThemedText style={[styles.emptyTitle, { color: colors.text }]}>
+            No data for this day
+          </ThemedText>
+          <ThemedText style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
+            Start tracking or import your Google Maps{'\n'}Timeline to see your history here.
+          </ThemedText>
+        </View>
+      ) : (
+        <FlatList
+          data={timelineItems}
+          renderItem={renderItem}
+          keyExtractor={(item, idx) => `${item.type}-${idx}`}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: BottomTabInset + Spacing.six },
+          ]}
+          refreshControl={
+            <RefreshControl
+              refreshing={loading}
+              onRefresh={refresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          }
+          showsVerticalScrollIndicator={false}
+        />
+      )}
+
+      <TrackingFAB />
     </ThemedView>
   );
 }
@@ -64,35 +156,75 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+  },
+  header: {
+    paddingHorizontal: Spacing.four,
+    paddingBottom: Spacing.two,
+    gap: 2,
+  },
+  screenTitle: {
+    fontSize: 28,
+    fontWeight: '800',
+  },
+  dateHeader: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  listContent: {
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three,
+  },
+  timelineItemWrapper: {
     flexDirection: 'row',
+    marginBottom: Spacing.one,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+  connectorColumn: {
+    width: 32,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
+  connectorLine: {
+    width: 2,
+    flex: 1,
+    minHeight: 8,
+  },
+  connectorLineBottom: {
+    width: 2,
+    flex: 1,
+    minHeight: 8,
+  },
+  connectorDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  connectorDotSmall: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  cardWrapper: {
+    flex: 1,
+    paddingLeft: Spacing.two,
+  },
+  emptyContainer: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
     paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    gap: Spacing.two,
   },
-  title: {
+  emptyIcon: {
+    fontSize: 48,
+    marginBottom: Spacing.two,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  emptySubtitle: {
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });
