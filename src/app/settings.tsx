@@ -183,7 +183,7 @@ export default function SettingsScreen() {
           >
             <View style={styles.settingContent}>
               <ThemedText style={[styles.settingLabel, { color: colors.text }]}>
-                📂  Import Google Maps History
+                Import Google Maps History
               </ThemedText>
               <ThemedText style={[styles.settingDescription, { color: colors.textSecondary }]}>
                 Import from Google Takeout (JSON or KML)

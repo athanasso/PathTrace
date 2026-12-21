@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { StyleSheet, View, useColorScheme } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PathTraceMap, type PathTraceMapRef } from '@/components/map/PathTraceMap';
 import { TrackingFAB } from '@/components/TrackingFAB';
@@ -33,6 +34,7 @@ export default function MapScreen() {
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   const colors = Colors[isDark ? 'dark' : 'light'];
+  const insets = useSafeAreaInsets();
   const mapRef = useRef<PathTraceMapRef>(null);
 
   const { selectedDate } = useDateContext();
@@ -61,7 +63,11 @@ export default function MapScreen() {
       <View
         style={[
           styles.dateLabelOverlay,
-          { backgroundColor: colors.card + 'E6', borderColor: colors.cardBorder },
+          {
+            top: Math.max(insets.top + 8, Spacing.four + 40),
+            backgroundColor: colors.card + 'E6',
+            borderColor: colors.cardBorder,
+          },
         ]}
       >
         <ThemedText style={[styles.dateLabel, { color: colors.text }]}>

@@ -163,7 +163,7 @@ class BootReceiver : BroadcastReceiver() {
                 Log.d(TAG, "Boot completed — re-registering activity detection")
                 TrackingManager.startObserving(context, object : expo.modules.kotlin.Promise {
                     override fun resolve(value: Any?) { pendingResult.finish() }
-                    override fun reject(code: String, message: String?, cause: Throwable?) { pendingResult.finish() }
+                    override fun reject(code: String?, message: String?, cause: Throwable?) { pendingResult.finish() }
                 })
             }
         }
@@ -294,7 +294,7 @@ class AppUpdateReceiver : BroadcastReceiver() {
                 Log.d(TAG, "App updated — re-registering activity detection")
                 TrackingManager.startObserving(context, object : expo.modules.kotlin.Promise {
                     override fun resolve(value: Any?) { pendingResult.finish() }
-                    override fun reject(code: String, message: String?, cause: Throwable?) { pendingResult.finish() }
+                    override fun reject(code: String?, message: String?, cause: Throwable?) { pendingResult.finish() }
                 })
             }
         }

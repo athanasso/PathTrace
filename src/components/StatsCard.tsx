@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, useColorScheme } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Spacing } from '@/constants/theme';
@@ -10,13 +11,13 @@ interface StatsCardProps {
   title?: string;
 }
 
-function StatItem({ label, value, icon }: { label: string; value: string | number; icon: string }) {
+function StatItem({ label, value, icon }: { label: string; value: string | number; icon: keyof typeof Ionicons.glyphMap }) {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
 
   return (
     <View style={styles.statItem}>
-      <ThemedText style={styles.statIcon}>{icon}</ThemedText>
+      <Ionicons name={icon} size={20} color={colors.primary} />
       <ThemedText style={[styles.statValue, { color: colors.text }]}>
         {typeof value === 'number' ? value.toLocaleString() : value}
       </ThemedText>
@@ -42,10 +43,10 @@ export function StatsCard({ stats, title }: StatsCardProps) {
         <ThemedText style={[styles.title, { color: colors.text }]}>{title}</ThemedText>
       )}
       <View style={styles.statsRow}>
-        <StatItem icon="📍" label="Points" value={stats.totalPoints} />
-        <StatItem icon="🏠" label="Visits" value={stats.totalVisits} />
-        <StatItem icon="🛤️" label="Routes" value={stats.totalRoutes} />
-        <StatItem icon="📅" label="Days" value={stats.totalDays} />
+        <StatItem icon="location-outline" label="Points" value={stats.totalPoints} />
+        <StatItem icon="home-outline" label="Visits" value={stats.totalVisits} />
+        <StatItem icon="trail-sign-outline" label="Routes" value={stats.totalRoutes} />
+        <StatItem icon="calendar-outline" label="Days" value={stats.totalDays} />
       </View>
     </View>
   );

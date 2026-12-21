@@ -7,6 +7,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 import { DateStrip } from '@/components/DateStrip';
 import { ThemedText } from '@/components/themed-text';
@@ -119,7 +120,7 @@ export default function TimelineScreen() {
 
       {timelineItems.length === 0 && !loading ? (
         <View style={styles.emptyContainer}>
-          <ThemedText style={styles.emptyIcon}>🗺️</ThemedText>
+          <Ionicons name="map-outline" size={44} color={colors.textSecondary} style={{ marginBottom: 12 }} />
           <ThemedText style={[styles.emptyTitle, { color: colors.text }]}>
             No data for this day
           </ThemedText>

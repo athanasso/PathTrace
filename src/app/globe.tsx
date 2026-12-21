@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, useColorScheme } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import { ThemedText } from '@/components/themed-text';
@@ -10,6 +11,7 @@ import GlobeMap from '@/components/map/GlobeMap';
 export default function GlobeScreen() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   
   const [visits, setVisits] = useState<Visit[]>([]);
@@ -24,7 +26,15 @@ export default function GlobeScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: Math.max(insets.top + 12, Spacing.six),
+            borderBottomColor: colors.cardBorder,
+          },
+        ]}
+      >
         <ThemedText style={[styles.title, { color: colors.text }]}>Global Footprint</ThemedText>
         <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
           {visits.length} visited locations across the world

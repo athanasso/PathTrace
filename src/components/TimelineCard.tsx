@@ -1,21 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View, useColorScheme } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Spacing, TransportColors } from '@/constants/theme';
 import type { Visit, RouteSegment } from '@/services/database';
 
-// ── Transport icons (emoji for now — no extra dependency) ────────────────────
-
-const TRANSPORT_ICONS: Record<string, string> = {
-  walking: '🚶',
-  running: '🏃',
-  cycling: '🚴',
-  driving: '🚗',
-  transit: '🚌',
-  unknown: '📍',
+const TRANSPORT_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  walking: 'walk-outline',
+  running: 'fitness-outline',
+  cycling: 'bicycle-outline',
+  driving: 'car-outline',
+  transit: 'bus-outline',
+  unknown: 'location-outline',
 };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -161,9 +160,11 @@ export function RouteCard({ route, index, onPress }: RouteCardProps) {
       >
         <View style={styles.cardHeader}>
           <View style={[styles.iconCircle, { backgroundColor: modeColor + '20' }]}>
-            <ThemedText style={styles.iconEmoji}>
-              {TRANSPORT_ICONS[mode] || '📍'}
-            </ThemedText>
+            <Ionicons
+              name={TRANSPORT_ICONS[mode] || 'location-outline'}
+              size={18}
+              color={modeColor}
+            />
           </View>
           <View style={styles.cardHeaderText}>
             <ThemedText style={[styles.modeName, { color: colors.text }]}>

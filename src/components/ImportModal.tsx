@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import * as DocumentPicker from 'expo-document-picker';
 import { useSQLiteContext } from 'expo-sqlite';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { Ionicons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Spacing } from '@/constants/theme';
@@ -157,12 +158,17 @@ export function ImportModal({ visible, onClose, onImportComplete }: ImportModalP
                     style={({ pressed }) => [
                       styles.importButton,
                       {
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
                         backgroundColor: colors.primary,
                         opacity: pressed ? 0.85 : 1,
                       },
                     ]}
                   >
-                    <ThemedText style={styles.buttonText}>📂  Select File</ThemedText>
+                    <Ionicons name="folder-open-outline" size={18} color="#FFF" />
+                    <ThemedText style={styles.buttonText}>Select File</ThemedText>
                   </Pressable>
                 )}
 
@@ -189,19 +195,19 @@ export function ImportModal({ visible, onClose, onImportComplete }: ImportModalP
                   <View style={styles.resultContainer}>
                     {result.success ? (
                       <>
-                        <ThemedText style={[styles.resultIcon]}>✅</ThemedText>
+                        <Ionicons name="checkmark-circle" size={36} color={colors.success} />
                         <ThemedText style={[styles.resultTitle, { color: colors.success }]}>
-                          Import Successful!
+                          Import Successful
                         </ThemedText>
                         <View style={styles.resultStats}>
                           <ThemedText style={[styles.resultStat, { color: colors.text }]}>
-                            📍 {result.pointsImported.toLocaleString()} points
+                            {result.pointsImported.toLocaleString()} points
                           </ThemedText>
                           <ThemedText style={[styles.resultStat, { color: colors.text }]}>
-                            🏠 {result.visitsImported.toLocaleString()} visits
+                            {result.visitsImported.toLocaleString()} visits
                           </ThemedText>
                           <ThemedText style={[styles.resultStat, { color: colors.text }]}>
-                            🛤️ {result.routesImported.toLocaleString()} routes
+                            {result.routesImported.toLocaleString()} routes
                           </ThemedText>
                         </View>
                         {result.dateRange && (
@@ -212,7 +218,7 @@ export function ImportModal({ visible, onClose, onImportComplete }: ImportModalP
                       </>
                     ) : (
                       <>
-                        <ThemedText style={[styles.resultIcon]}>❌</ThemedText>
+                        <Ionicons name="close-circle" size={36} color={colors.error} />
                         <ThemedText style={[styles.resultTitle, { color: colors.error }]}>
                           Import Failed
                         </ThemedText>
